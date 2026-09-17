@@ -1,25 +1,18 @@
+@import '/variable.less';
+
 .my {
-  height: calc(100vh - 56px);
-  overflow-y: auto;
-
-  --td-navbar-bg-color: transparent;
-  .nav-bg {
-    width: 750rpx;
-    height: 200rpx;
-    position: fixed;
-    top: 0;
-  }
-
-  &-info,
-  &-service,
-  &-setting {
-    background-color: #fff;
-  }
+  min-height: 100%;
+  height: auto;
+  box-sizing: border-box;
+  padding: 24rpx 0 calc(@tab-bar-height + env(safe-area-inset-bottom));
+  background: @bg-color;
+  overflow: visible;
 
   &-info {
+    background-color: #fff;
     border-radius: 24rpx;
-    margin: 8rpx 32rpx 0rpx 32rpx;
-    padding-bottom: 32rpx;
+    margin: 0 32rpx;
+    padding-bottom: 16rpx;
     overflow: hidden;
 
     .cell-class-title {
@@ -31,24 +24,6 @@
       align-items: center !important;
     }
 
-    .divider-class {
-      margin-top: 0 !important;
-      margin-bottom: 0 !important;
-    }
-
-    .grid-class {
-      margin-top: 40rpx;
-    }
-
-    .grid-item .t-grid-item__content {
-      padding: 0px !important;
-    }
-
-    .split-line {
-      border-right: 1px solid #e7e7e7;
-    }
-
-    // 头像margin-right
     --td-spacer-1: 32rpx;
 
     &__person {
@@ -74,29 +49,7 @@
     }
   }
 
-  &-service {
-    border-radius: 24rpx;
-    margin: 32rpx;
-    padding-bottom: 8rpx;
-    overflow: hidden;
-
-    &__list-item {
-      .t-grid-item__content {
-        padding-bottom: 16rpx !important;
-      }
-      .t-grid-item__text {
-        height: 40rpx !important;
-      }
-    }
-
-    &--tips {
-      height: 44rpx;
-      line-height: 44rpx;
-      padding-left: 40rpx;
-      margin-top: 32rpx;
-      color: #000000e6;
-      font-size: 28rpx;
-      font-weight: 600;
-    }
+  &-setting {
+    margin-top: 24rpx;
   }
 }

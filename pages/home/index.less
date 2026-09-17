@@ -1,9 +1,12 @@
 @import '/variable.less';
 
 .page {
-  min-height: calc(100vh - @tab-bar-height);
+  min-height: 100%;
+  height: auto;
+  box-sizing: border-box;
   background: @bg-color;
-  padding-bottom: 48rpx;
+  /* 给自定义 tabBar 留空，避免内容被挡住；不额外撑出多余高度 */
+  padding-bottom: calc(@tab-bar-height + env(safe-area-inset-bottom));
 }
 
 .header {
@@ -17,6 +20,27 @@
     font-size: 34rpx;
     font-weight: 600;
     color: @gy1;
+  }
+}
+
+.form-card {
+  margin: 24rpx 32rpx 0;
+  padding: 24rpx;
+  background: @bg-color-white;
+  border-radius: 16rpx;
+
+  &__title {
+    margin-bottom: 16rpx;
+    font-size: 30rpx;
+    font-weight: 600;
+    color: @gy1;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16rpx;
+    margin-top: 24rpx;
   }
 }
 

@@ -7,11 +7,13 @@ export function callCloud(name, data = {}) {
   return wx.cloud
     .callFunction({ name, data })
     .then((res) => {
-      const result = res.result || {};
+      console.log(`[cloud] ${name} raw`, res);
+      const result = res.result;
+      if (result == null) {
+        return Promise.reject(new Error(`${name} 无返回，请确认云函数已部署`));
+      }
       if (result.success === false) {
-        const err = new Error(result.message || `${name} 调用失败`);
-        err.errMsg = result.message;
-        return Promise.reject(err);
+        return Promise.reject(new Error(result.message || `${name} 调用失败`));
       }
       return result;
     })

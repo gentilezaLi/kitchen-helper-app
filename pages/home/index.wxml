@@ -11,6 +11,23 @@
       <t-button theme="primary" size="small" icon="add" bindtap="openCreate">新建大类</t-button>
     </view>
 
+    <view wx:if="{{formVisible}}" class="form-card">
+      <view class="form-card__title">{{formMode === 'create' ? '新建大类' : '重命名大类'}}</view>
+      <t-input
+        placeholder="例如：家常菜、凉菜、汤羹"
+        value="{{inputName}}"
+        maxlength="20"
+        clearable
+        focus
+        bind:change="onInputChange"
+        bind:blur="onInputChange"
+      />
+      <view class="form-card__actions">
+        <t-button size="medium" variant="outline" bindtap="closeForm">取消</t-button>
+        <t-button size="medium" theme="primary" loading="{{submitting}}" bindtap="submitForm">保存</t-button>
+      </view>
+    </view>
+
     <view wx:if="{{loading}}" class="loading-wrap">
       <t-loading theme="circular" size="48rpx" text="加载中" />
     </view>
@@ -50,23 +67,4 @@
       </t-swipe-cell>
     </view>
   </block>
-
-  <t-dialog
-    visible="{{dialogVisible}}"
-    title="{{dialogMode === 'create' ? '新建大类' : '重命名大类'}}"
-    confirm-btn="确定"
-    cancel-btn="取消"
-    bind:confirm="confirmDialog"
-    bind:cancel="closeDialog"
-    bind:close="closeDialog"
-  >
-    <t-input
-      slot="content"
-      placeholder="例如：家常菜、凉菜"
-      value="{{inputName}}"
-      maxlength="20"
-      clearable
-      bind:change="onInputChange"
-    />
-  </t-dialog>
 </view>
