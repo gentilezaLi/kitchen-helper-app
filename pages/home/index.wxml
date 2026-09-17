@@ -16,26 +16,29 @@
       <!-- 左侧大类 -->
       <view class="menu-aside">
         <scroll-view scroll-y class="menu-aside__scroll" enhanced show-scrollbar="{{false}}">
-          <t-side-bar value="{{activeCategoryId}}" bind:change="onSideChange">
-            <t-side-bar-item
+          <view class="aside-list">
+            <view
               wx:for="{{categories}}"
               wx:key="_id"
-              value="{{item._id}}"
-              label="{{item.name}}"
-            />
-          </t-side-bar>
+              class="aside-item {{activeCategoryId === item._id ? 'aside-item--active' : ''}}"
+              data-id="{{item._id}}"
+              bindtap="onSideChange"
+            >
+              <text class="aside-item__text">{{item.name}}</text>
+            </view>
+          </view>
           <view wx:if="{{!categories.length}}" class="aside-empty">暂无大类</view>
+          <view class="menu-aside__create">
+            <t-button
+              theme="light"
+              size="small"
+              variant="outline"
+              icon="add"
+              block
+              bindtap="openCreateCategory"
+            >新建大类</t-button>
+          </view>
         </scroll-view>
-        <view class="menu-aside__footer">
-          <t-button
-            theme="light"
-            size="small"
-            variant="outline"
-            icon="add"
-            block
-            bindtap="openCreateCategory"
-          >新建大类</t-button>
-        </view>
       </view>
 
       <!-- 右侧小类（菜品） -->

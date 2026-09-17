@@ -1,0 +1,9 @@
+{
+  "name": "pantry",
+  "version": "1.0.0",
+  "description": "配菜库 CRUD",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

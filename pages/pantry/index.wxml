@@ -1,0 +1,126 @@
+<view class="page menu-page">
+  <view wx:if="{{!isLogin}}" class="empty-wrap">
+    <t-empty description="登录后管理厨房配菜库">
+      <t-button slot="action" theme="primary" size="medium" bindtap="goLogin">微信一键登录</t-button>
+    </t-empty>
+  </view>
+
+  <block wx:elif="{{loading}}">
+    <view class="loading-wrap">
+      <t-loading theme="circular" size="48rpx" text="加载中…" />
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="menu-layout">
+      <view class="menu-aside">
+        <scroll-view scroll-y class="menu-aside__scroll" enhanced show-scrollbar="{{false}}">
+          <view class="aside-list">
+            <view
+              wx:for="{{groups}}"
+              wx:key="_id"
+              class="aside-item {{activeGroupId === item._id ? 'aside-item--active' : ''}}"
+              data-id="{{item._id}}"
+              bindtap="onSideChange"
+            >
+              <text class="aside-item__text">{{item.name}}</text>
+            </view>
+          </view>
+          <view wx:if="{{!groups.length}}" class="aside-empty">暂无分类</view>
+          <view class="menu-aside__create">
+            <t-button
+              theme="light"
+              size="small"
+              variant="outline"
+              icon="add"
+              block
+              bindtap="openCreateGroup"
+            >新建分类</t-button>
+          </view>
+        </scroll-view>
+      </view>
+
+      <view class="menu-main">
+        <view class="menu-main__toolbar">
+          <view class="menu-main__title-row">
+            <text class="menu-main__title">{{activeGroupName || '请选择分类'}}</text>
+            <view wx:if="{{activeGroupId}}" class="menu-main__ops">
+              <t-icon name="edit" size="36rpx" bind:tap="openRenameGroup" />
+              <t-icon name="delete" size="36rpx" bind:tap="onDeleteGroup" />
+            </view>
+          </view>
+          <t-button
+            theme="primary"
+            size="small"
+            icon="add"
+            block
+            disabled="{{!activeGroupId}}"
+            bindtap="openCreateItem"
+          >新建小类</t-button>
+        </view>
+
+        <scroll-view scroll-y class="menu-main__scroll" enhanced show-scrollbar="{{false}}">
+          <view wx:if="{{itemsLoading}}" class="panel-loading">
+            <t-loading theme="circular" size="40rpx" text="加载中…" />
+          </view>
+
+          <view wx:elif="{{!activeGroupId}}" class="panel-empty">
+            <t-empty description="先在左侧新建一个分类" />
+          </view>
+
+          <view wx:elif="{{!items.length}}" class="panel-empty">
+            <t-empty description="这个分类还没有小类">
+              <t-button slot="action" theme="primary" size="small" bindtap="openCreateItem">新建小类</t-button>
+            </t-empty>
+          </view>
+
+          <view wx:else class="item-grid">
+            <view
+              class="item-chip"
+              wx:for="{{items}}"
+              wx:key="_id"
+            >
+              <text class="item-chip__name">{{item.name}}</text>
+              <view class="item-chip__ops">
+                <t-icon
+                  name="edit"
+                  size="32rpx"
+                  data-id="{{item._id}}"
+                  data-name="{{item.name}}"
+                  bind:tap="openRenameItem"
+                />
+                <t-icon
+                  name="close"
+                  size="32rpx"
+                  data-id="{{item._id}}"
+                  data-name="{{item.name}}"
+                  bind:tap="onDeleteItem"
+                />
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+  </block>
+
+  <t-dialog
+    visible="{{formVisible}}"
+    title="{{formMode === 'createGroup' ? '新建分类' : formMode === 'renameGroup' ? '重命名分类' : formMode === 'createItem' ? '新建小类' : '重命名小类'}}"
+    confirm-btn="确定"
+    cancel-btn="取消"
+    bind:confirm="submitForm"
+    bind:cancel="closeForm"
+    bind:close="closeForm"
+  >
+    <t-input
+      slot="content"
+      placeholder="{{formMode === 'createGroup' || formMode === 'renameGroup' ? '例如：食材、调料、辅料' : '例如：生抽、鸡肉、香叶'}}"
+      value="{{inputName}}"
+      maxlength="20"
+      clearable
+      bind:change="onInputChange"
+      bind:blur="onInputChange"
+    />
+  </t-dialog>
+</view>

@@ -1,12 +1,13 @@
 # 厨房小助手
 
-自用微信小程序：记录菜谱大类、菜品、配料与分步烹饪说明，封面图与数据保存在微信云开发。
+自用微信小程序：记录菜谱、配菜库，封面图与数据保存在微信云开发。
 
 ## 功能
 
 - 微信一键登录（头像 + 昵称）
 - 菜谱大类：新建 / 重命名 / 删除（首次登录预置「家常菜」「凉菜」）
 - 菜品：封面、配料清单、分步说明，每步可勾选用到的配料
+- 配菜库：食材 / 调料 / 辅料，小类可自行增删改
 - 数据按 openid 隔离，云函数读写
 
 ## 本地启动
@@ -23,11 +24,11 @@ npm install
 
 - 开发者工具顶部 **云开发** → 开通并创建环境
 - 将环境 ID 填入 [`config.js`](config.js) 的 `cloudEnv`（也可留空使用默认环境）
-- 在云开发控制台创建集合：`users`、`categories`、`dishes`（权限建议仅创建者可读写；业务写入走云函数）
+- 在云开发控制台创建集合：`users`、`categories`、`dishes`、`pantry_groups`、`pantry_items`（权限建议仅创建者可读写；业务写入走云函数）
 
 3. 上传云函数
 
-右键 `cloudfunctions/login`、`category`、`dish` → **上传并部署：云端安装依赖**。
+右键 `cloudfunctions/login`、`category`、`dish`、`pantry` → **上传并部署：云端安装依赖**。
 
 4. 预览
 
@@ -38,6 +39,7 @@ npm install
 ```text
 pages/
   home/           # 菜谱大类
+  pantry/         # 配菜库
   category/       # 某大类下的菜品列表
   dish/           # 详情 / 编辑（含封面上传）
   login/          # 微信一键登录
@@ -47,6 +49,7 @@ cloudfunctions/
   login/
   category/
   dish/
+  pantry/
 api/cloud.js      # 云函数与上传封装
 ```
 

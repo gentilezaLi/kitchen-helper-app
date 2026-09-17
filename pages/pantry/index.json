@@ -1,0 +1,14 @@
+{
+  "navigationBarTitleText": "配菜库",
+  "navigationBarBackgroundColor": "#ffe8ef",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#fff5f7",
+  "usingComponents": {
+    "t-button": "tdesign-miniprogram/button/button",
+    "t-icon": "tdesign-miniprogram/icon/icon",
+    "t-input": "tdesign-miniprogram/input/input",
+    "t-empty": "tdesign-miniprogram/empty/empty",
+    "t-loading": "tdesign-miniprogram/loading/loading",
+    "t-dialog": "tdesign-miniprogram/dialog/dialog"
+  }
+}

@@ -10,5 +10,13 @@
   "dishes": {
     "read": "doc._openid == auth.openid",
     "write": false
+  },
+  "pantry_groups": {
+    "read": "doc._openid == auth.openid",
+    "write": false
+  },
+  "pantry_items": {
+    "read": "doc._openid == auth.openid",
+    "write": false
   }
 }

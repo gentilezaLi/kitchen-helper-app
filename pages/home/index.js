@@ -124,7 +124,7 @@ Page({
   },
 
   onSideChange(e) {
-    const id = e.detail.value;
+    const id = e.currentTarget.dataset.id;
     const active = this.data.categories.find((c) => c._id === id);
     this.setData({
       activeCategoryId: id,

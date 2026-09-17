@@ -8,6 +8,11 @@ Component({
         label: '菜谱',
       },
       {
+        icon: 'shop',
+        value: 'pantry',
+        label: '配菜库',
+      },
+      {
         icon: 'user',
         value: 'my',
         label: '我的',

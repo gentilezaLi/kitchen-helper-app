@@ -2,8 +2,14 @@
 
 .page {
   min-height: 100vh;
-  background: @bg-color;
+  background: linear-gradient(180deg, #ffeef3 0%, @theme-bg 40%);
   padding-bottom: 160rpx;
+  color: @theme-text;
+
+  --td-button-primary-bg-color: @theme-pink-deep;
+  --td-button-primary-border-color: @theme-pink-deep;
+  --td-tag-light-bg-color: rgba(232, 107, 138, 0.12);
+  --td-tag-light-color: @theme-pink-deep;
 }
 
 .loading-wrap {
@@ -82,7 +88,7 @@
   &__order {
     font-size: 28rpx;
     font-weight: 600;
-    color: @brand7-normal;
+    color: @theme-pink-deep;
     margin-bottom: 12rpx;
   }
 

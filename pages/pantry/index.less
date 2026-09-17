@@ -1,0 +1,32 @@
+@import '/styles/menu-page.less';
+@import '/variable.less';
+
+.item-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.item-chip {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 999rpx;
+  background: #fff;
+  border: 1rpx solid @theme-line;
+  box-shadow: 0 6rpx 16rpx rgba(212, 86, 122, 0.06);
+
+  &__name {
+    font-size: 28rpx;
+    font-weight: 600;
+    color: @theme-text;
+  }
+
+  &__ops {
+    display: flex;
+    align-items: center;
+    gap: 8rpx;
+    color: @theme-muted;
+  }
+}

@@ -1,5 +1,8 @@
 {
   "navigationBarTitleText": "菜品详情",
+  "navigationBarBackgroundColor": "#ffe8ef",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#fff5f7",
   "usingComponents": {
     "t-button": "tdesign-miniprogram/button/button",
     "t-image": "tdesign-miniprogram/image/image",
