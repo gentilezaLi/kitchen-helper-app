@@ -6,11 +6,16 @@
   padding-bottom: 180rpx;
   color: @theme-text;
 
+  --td-brand-color: @theme-pink-deep;
+  --td-brand-color-active: #c2486c;
   --td-button-primary-bg-color: @theme-pink-deep;
   --td-button-primary-border-color: @theme-pink-deep;
   --td-button-primary-active-bg-color: #c2486c;
   --td-button-primary-active-border-color: #c2486c;
   --td-button-primary-text-color: #fff;
+  --td-button-outline-primary-color: @theme-pink-deep;
+  --td-button-outline-primary-border-color: @theme-pink-deep;
+  --td-button-outline-primary-active-bg-color: rgba(212, 86, 122, 0.08);
   --td-checkbox-icon-checked-color: @theme-pink-deep;
   --td-input-label-text-color: @theme-text;
   --td-textarea-text-color: @theme-text;
@@ -19,7 +24,10 @@
 }
 
 .loading-wrap {
-  padding-top: 200rpx;
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .section {
@@ -39,6 +47,15 @@
       justify-content: space-between;
     }
   }
+
+  &__action {
+    display: flex;
+    align-items: center;
+    gap: 4rpx;
+    color: @theme-pink-deep;
+    font-size: 26rpx;
+    font-weight: 600;
+  }
 }
 
 .upload-label {
@@ -47,7 +64,42 @@
   color: @theme-text;
 }
 
-.ing-block,
+.ing-empty {
+  padding: 24rpx 0;
+  color: @theme-muted;
+  font-size: 26rpx;
+
+  &.small {
+    padding: 8rpx 0 16rpx;
+  }
+}
+
+.ing-group {
+  margin-top: 20rpx;
+
+  &__title {
+    margin-bottom: 12rpx;
+    font-size: 28rpx;
+    font-weight: 600;
+    color: @theme-pink-deep;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16rpx;
+  }
+}
+
+.ing-chip {
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  background: rgba(212, 86, 122, 0.1);
+  border: 1rpx solid @theme-line;
+  color: @theme-text;
+  font-size: 26rpx;
+}
+
 .step-block {
   margin-top: 24rpx;
   padding: 16rpx;
@@ -67,17 +119,40 @@
     font-weight: 600;
     color: @theme-pink-deep;
   }
+
+  &__ings-label {
+    margin: 16rpx 0 8rpx;
+    font-size: 26rpx;
+    color: @theme-muted;
+  }
 }
 
-.ing-row {
+.step-ing-grid {
   display: flex;
-  gap: 8rpx;
+  flex-wrap: wrap;
+  gap: 12rpx;
 }
 
-.step-block__ings-label {
-  margin: 16rpx 0 8rpx;
-  font-size: 26rpx;
-  color: @theme-muted;
+.step-ing-chip {
+  width: calc((100% - 24rpx) / 3);
+  box-sizing: border-box;
+  padding: 12rpx 8rpx;
+  border-radius: 12rpx;
+  border: 1rpx solid @theme-line;
+  background: #fff;
+  color: @theme-text;
+  font-size: 24rpx;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &--active {
+    background: rgba(212, 86, 122, 0.14);
+    border-color: @theme-pink-deep;
+    color: @theme-pink-deep;
+    font-weight: 600;
+  }
 }
 
 .footer {
@@ -88,4 +163,78 @@
   padding: 24rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
   background: #fff8fa;
   box-shadow: 0 -4rpx 16rpx rgba(212, 86, 122, 0.08);
+}
+
+.pantry-sheet {
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  max-height: 75vh;
+  display: flex;
+  flex-direction: column;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28rpx 32rpx 16rpx;
+    border-bottom: 1rpx solid @theme-line;
+  }
+
+  &__title {
+    font-size: 32rpx;
+    font-weight: 600;
+    color: @theme-text;
+  }
+
+  &__body {
+    flex: 1;
+    max-height: 52vh;
+    padding: 8rpx 32rpx 24rpx;
+    box-sizing: border-box;
+  }
+
+  &__loading {
+    min-height: 320rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__foot {
+    padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+    border-top: 1rpx solid @theme-line;
+  }
+}
+
+.pantry-section {
+  padding: 20rpx 0;
+
+  &__title {
+    margin-bottom: 16rpx;
+    font-size: 28rpx;
+    font-weight: 600;
+    color: @theme-pink-deep;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16rpx;
+  }
+}
+
+.pantry-chip {
+  padding: 14rpx 28rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid @theme-line;
+  background: #fff8fa;
+  color: @theme-text;
+  font-size: 26rpx;
+
+  &--active {
+    background: rgba(212, 86, 122, 0.14);
+    border-color: @theme-pink-deep;
+    color: @theme-pink-deep;
+    font-weight: 600;
+  }
 }

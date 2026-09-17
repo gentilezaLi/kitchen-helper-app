@@ -13,7 +13,10 @@
 }
 
 .loading-wrap {
-  padding-top: 200rpx;
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .cover-wrap {
@@ -65,20 +68,30 @@
   }
 }
 
-.ing-item {
-  display: flex;
-  justify-content: space-between;
-  padding: 16rpx 0;
-  border-bottom: 1rpx solid @gray3;
-  font-size: 28rpx;
+.ing-group {
+  margin-top: 8rpx;
 
-  &__name {
-    color: @gy1;
+  &__title {
+    margin: 16rpx 0 12rpx;
+    font-size: 28rpx;
+    font-weight: 600;
+    color: @theme-pink-deep;
   }
 
-  &__amount {
-    color: @gy2;
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16rpx;
   }
+}
+
+.ing-chip {
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  background: rgba(212, 86, 122, 0.1);
+  border: 1rpx solid @theme-line;
+  color: @theme-text;
+  font-size: 26rpx;
 }
 
 .step-item {

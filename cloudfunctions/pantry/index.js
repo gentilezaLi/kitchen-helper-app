@@ -94,6 +94,24 @@ async function listItems(openid, { groupId }) {
   return { success: true, data };
 }
 
+/** 一次返回全部分类及小类，供选配料弹层使用 */
+async function listAll(openid) {
+  await ensureSeeds(openid);
+  const [groupsRes, itemsRes] = await Promise.all([
+    db.collection('pantry_groups').where({ openid }).get(),
+    db.collection('pantry_items').where({ openid }).get(),
+  ]);
+  const groups = (groupsRes.data || []).sort((a, b) => (a.sort || 0) - (b.sort || 0));
+  const items = itemsRes.data || [];
+  const data = groups.map((group) => ({
+    ...group,
+    items: items
+      .filter((item) => item.groupId === group._id)
+      .sort((a, b) => (a.sort || 0) - (b.sort || 0)),
+  }));
+  return { success: true, data };
+}
+
 async function createItem(openid, { groupId, name }) {
   const trimmed = (name || '').trim();
   if (!groupId || !trimmed) return { success: false, message: '请填写名称' };
@@ -144,6 +162,8 @@ exports.main = async (event = {}) => {
         return await removeGroup(OPENID, event);
       case 'listItems':
         return await listItems(OPENID, event);
+      case 'listAll':
+        return await listAll(OPENID);
       case 'createItem':
         return await createItem(OPENID, event);
       case 'updateItem':

@@ -4,6 +4,25 @@ function genId(prefix) {
   return `${prefix}_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
 }
 
+/** 按配菜库分类分组展示 */
+function buildIngredientGroups(ingredients = []) {
+  const map = {};
+  const order = [];
+  ingredients.forEach((item) => {
+    const key = item.groupId || item.groupName || '其他';
+    if (!map[key]) {
+      map[key] = {
+        groupId: item.groupId || '',
+        groupName: item.groupName || '其他',
+        items: [],
+      };
+      order.push(key);
+    }
+    map[key].items.push(item);
+  });
+  return order.map((key) => map[key]);
+}
+
 Page({
   data: {
     id: '',
@@ -12,11 +31,15 @@ Page({
     loading: false,
     saving: false,
     name: '',
-    remark: '',
     coverFileId: '',
     coverFiles: [],
     ingredients: [],
+    ingredientGroups: [],
     steps: [],
+    pantryVisible: false,
+    pantryLoading: false,
+    pantrySections: [],
+    selectedPantryIds: [],
   },
 
   async onLoad(query) {
@@ -31,10 +54,19 @@ Page({
     } else {
       wx.setNavigationBarTitle({ title: '新建菜品' });
       this.setData({
-        ingredients: [{ id: genId('ing'), name: '', amount: '', unit: '', sort: 0 }],
+        ingredients: [],
+        ingredientGroups: [],
         steps: [{ id: genId('step'), order: 1, content: '', ingredientIds: [] }],
       });
     }
+  },
+
+  syncIngredientGroups(ingredients) {
+    const list = ingredients || this.data.ingredients || [];
+    this.setData({
+      ingredients: list,
+      ingredientGroups: buildIngredientGroups(list),
+    });
   },
 
   async loadDish(id) {
@@ -45,20 +77,20 @@ Page({
       const coverFiles = dish.coverFileId
         ? [{ url: dish.coverFileId, name: 'cover', type: 'image', status: 'done' }]
         : [];
+      const ingredients = (dish.ingredients || []).filter((item) => item && item.name);
+      const steps =
+        dish.steps && dish.steps.length
+          ? dish.steps
+          : [{ id: genId('step'), order: 1, content: '', ingredientIds: [] }];
       this.setData({
         loading: false,
         categoryId: dish.categoryId,
         name: dish.name,
-        remark: dish.remark || '',
         coverFileId: dish.coverFileId || '',
         coverFiles,
-        ingredients: dish.ingredients && dish.ingredients.length
-          ? dish.ingredients
-          : [{ id: genId('ing'), name: '', amount: '', unit: '', sort: 0 }],
-        steps: dish.steps && dish.steps.length
-          ? dish.steps
-          : [{ id: genId('step'), order: 1, content: '', ingredientIds: [] }],
+        steps,
       });
+      this.syncIngredientGroups(ingredients);
     } catch (e) {
       this.setData({ loading: false });
       wx.showToast({ title: e.message || '加载失败', icon: 'none' });
@@ -67,10 +99,6 @@ Page({
 
   onNameChange(e) {
     this.setData({ name: e.detail.value });
-  },
-
-  onRemarkChange(e) {
-    this.setData({ remark: e.detail.value });
   },
 
   async onCoverAdd(e) {
@@ -97,38 +125,116 @@ Page({
     this.setData({ coverFileId: '', coverFiles: [] });
   },
 
-  onIngFieldChange(e) {
-    const { index, field } = e.currentTarget.dataset;
-    const value = e.detail.value;
-    const key = `ingredients[${index}].${field}`;
-    this.setData({ [key]: value });
+  async openPantryPicker() {
+    this.setData({ pantryVisible: true, pantryLoading: true });
+    try {
+      const res = await callCloud('pantry', { action: 'listAll' });
+      if (!res || res.success === false || !Array.isArray(res.data)) {
+        throw new Error((res && res.message) || '配菜库加载失败，请确认 pantry 云函数已部署');
+      }
+
+      const selectedSet = {};
+      (this.data.ingredients || []).forEach((ing) => {
+        if (ing.pantryItemId) selectedSet[ing.pantryItemId] = true;
+        else if (ing.name) selectedSet[`name:${ing.name}`] = true;
+      });
+
+      const pantrySections = res.data.map((group) => ({
+        groupId: group._id,
+        groupName: group.name,
+        items: (group.items || []).map((item) => {
+          const selected = !!(selectedSet[item._id] || selectedSet[`name:${item.name}`]);
+          return {
+            id: item._id,
+            name: item.name,
+            groupId: group._id,
+            groupName: group.name,
+            selected,
+          };
+        }),
+      }));
+
+      const selectedPantryIds = [];
+      pantrySections.forEach((section) => {
+        section.items.forEach((item) => {
+          if (item.selected) selectedPantryIds.push(item.id);
+        });
+      });
+
+      this.setData({
+        pantrySections,
+        selectedPantryIds,
+        pantryLoading: false,
+      });
+    } catch (e) {
+      this.setData({ pantryLoading: false, pantryVisible: false });
+      wx.showModal({
+        title: '打开失败',
+        content: e.message || '请先部署 pantry 云函数并创建配菜库数据',
+        showCancel: false,
+      });
+    }
   },
 
-  addIngredient() {
-    const ingredients = this.data.ingredients.concat({
-      id: genId('ing'),
-      name: '',
-      amount: '',
-      unit: '',
-      sort: this.data.ingredients.length,
+  closePantryPicker() {
+    this.setData({ pantryVisible: false });
+  },
+
+  onPantryVisibleChange(e) {
+    this.setData({ pantryVisible: !!e.detail.visible });
+  },
+
+  togglePantryItem(e) {
+    const { sectionIndex, itemIndex } = e.currentTarget.dataset;
+    const key = `pantrySections[${sectionIndex}].items[${itemIndex}].selected`;
+    const current = this.data.pantrySections[sectionIndex].items[itemIndex].selected;
+    this.setData({ [key]: !current }, () => {
+      const selectedPantryIds = [];
+      this.data.pantrySections.forEach((section) => {
+        section.items.forEach((item) => {
+          if (item.selected) selectedPantryIds.push(item.id);
+        });
+      });
+      this.setData({ selectedPantryIds });
     });
-    this.setData({ ingredients });
   },
 
-  removeIngredient(e) {
-    const { index } = e.currentTarget.dataset;
-    const removed = this.data.ingredients[index];
-    const ingredients = this.data.ingredients.filter((_, i) => i !== index);
-    const steps = this.data.steps.map((step) => ({
+  confirmPantryPicker() {
+    const oldMap = {};
+    (this.data.ingredients || []).forEach((ing) => {
+      if (ing.pantryItemId) oldMap[ing.pantryItemId] = ing;
+      else if (ing.name) oldMap[`name:${ing.name}`] = ing;
+    });
+
+    const next = [];
+    this.data.pantrySections.forEach((section) => {
+      section.items.forEach((item) => {
+        if (!item.selected) return;
+        const prev = oldMap[item.id] || oldMap[`name:${item.name}`];
+        next.push({
+          id: (prev && prev.id) || genId('ing'),
+          name: item.name,
+          amount: '',
+          unit: '',
+          sort: next.length,
+          groupId: item.groupId,
+          groupName: item.groupName,
+          pantryItemId: item.id,
+        });
+      });
+    });
+
+    const keepIds = {};
+    next.forEach((item) => {
+      keepIds[item.id] = true;
+    });
+    const steps = (this.data.steps || []).map((step) => ({
       ...step,
-      ingredientIds: (step.ingredientIds || []).filter((id) => id !== removed.id),
+      ingredientIds: (step.ingredientIds || []).filter((id) => keepIds[id]),
     }));
-    this.setData({
-      ingredients: ingredients.length
-        ? ingredients
-        : [{ id: genId('ing'), name: '', amount: '', unit: '', sort: 0 }],
-      steps,
-    });
+
+    this.setData({ pantryVisible: false, steps });
+    this.syncIngredientGroups(next);
   },
 
   onStepContentChange(e) {
@@ -136,9 +242,16 @@ Page({
     this.setData({ [`steps[${index}].content`]: e.detail.value });
   },
 
-  onStepIngChange(e) {
-    const { index } = e.currentTarget.dataset;
-    this.setData({ [`steps[${index}].ingredientIds`]: e.detail.value });
+  toggleStepIngredient(e) {
+    const { stepIndex, ingId } = e.currentTarget.dataset;
+    const index = Number(stepIndex);
+    const step = this.data.steps[index];
+    if (!step || !ingId) return;
+    const ids = (step.ingredientIds || []).slice();
+    const pos = ids.indexOf(ingId);
+    if (pos > -1) ids.splice(pos, 1);
+    else ids.push(ingId);
+    this.setData({ [`steps[${index}].ingredientIds`]: ids });
   },
 
   addStep() {
@@ -163,7 +276,7 @@ Page({
   },
 
   async onSave() {
-    const { id, categoryId, name, remark, coverFileId, ingredients, steps, saving } = this.data;
+    const { id, categoryId, name, coverFileId, ingredients, steps, saving } = this.data;
     if (saving) return;
     if (!(name || '').trim()) {
       wx.showToast({ title: '请填写菜名', icon: 'none' });
@@ -177,9 +290,9 @@ Page({
     this.setData({ saving: true });
     const payload = {
       name: name.trim(),
-      remark,
+      remark: '',
       coverFileId,
-      ingredients,
+      ingredients: (ingredients || []).filter((item) => item.name),
       steps,
     };
 

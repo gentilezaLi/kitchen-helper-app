@@ -11,6 +11,9 @@ function normalizeIngredients(list = []) {
       amount: (item.amount || '').trim(),
       unit: (item.unit || '').trim(),
       sort: typeof item.sort === 'number' ? item.sort : index,
+      groupId: item.groupId || '',
+      groupName: item.groupName || '',
+      pantryItemId: item.pantryItemId || '',
     }))
     .filter((item) => item.name);
 }

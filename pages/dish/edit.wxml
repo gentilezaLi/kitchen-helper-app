@@ -1,3 +1,14 @@
+<wxs module="utils">
+var includes = function(list, id) {
+  if (!list || !list.length) return false;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] === id) return true;
+  }
+  return false;
+};
+module.exports.includes = includes;
+</wxs>
+
 <view class="page">
   <view wx:if="{{loading}}" class="loading-wrap">
     <t-loading theme="circular" size="48rpx" text="加载中" />
@@ -7,14 +18,6 @@
     <view class="section">
       <view class="section__head">基本信息</view>
       <t-input label="菜名" placeholder="例如：红烧肉" value="{{name}}" maxlength="30" clearable bind:change="onNameChange" />
-      <t-textarea
-        label="备注"
-        placeholder="口味、份量等可选备注"
-        value="{{remark}}"
-        maxlength="200"
-        indicator
-        bind:change="onRemarkChange"
-      />
       <view class="upload-label">封面图</view>
       <t-upload
         media-type="{{['image']}}"
@@ -28,38 +31,18 @@
     <view class="section">
       <view class="section__head row">
         <text>配料清单</text>
-        <t-button size="small" variant="outline" theme="primary" bindtap="addIngredient">添加配料</t-button>
-      </view>
-      <view class="ing-block" wx:for="{{ingredients}}" wx:key="id">
-        <view class="ing-block__top">
-          <text class="ing-block__index">配料 {{index + 1}}</text>
-          <t-icon name="delete" size="40rpx" data-index="{{index}}" bind:tap="removeIngredient" />
+        <view class="section__action" bindtap="openPantryPicker">
+          <t-icon name="add" size="36rpx" />
+          <text>添加配料</text>
         </view>
-        <t-input
-          label="名称"
-          placeholder="例如：五花肉"
-          value="{{item.name}}"
-          data-index="{{index}}"
-          data-field="name"
-          bind:change="onIngFieldChange"
-        />
-        <view class="ing-row">
-          <t-input
-            label="用量"
-            placeholder="500"
-            value="{{item.amount}}"
-            data-index="{{index}}"
-            data-field="amount"
-            bind:change="onIngFieldChange"
-          />
-          <t-input
-            label="单位"
-            placeholder="克"
-            value="{{item.unit}}"
-            data-index="{{index}}"
-            data-field="unit"
-            bind:change="onIngFieldChange"
-          />
+      </view>
+
+      <view wx:if="{{!ingredientGroups.length}}" class="ing-empty">还没有配料，点击右上角从配菜库选择</view>
+
+      <view class="ing-group" wx:for="{{ingredientGroups}}" wx:for-item="group" wx:key="groupId">
+        <view class="ing-group__title">{{group.groupName}}</view>
+        <view class="ing-group__chips">
+          <view class="ing-chip" wx:for="{{group.items}}" wx:for-item="ing" wx:key="id">{{ing.name}}</view>
         </view>
       </view>
     </view>
@@ -67,35 +50,37 @@
     <view class="section">
       <view class="section__head row">
         <text>烹饪步骤</text>
-        <t-button size="small" variant="outline" theme="primary" bindtap="addStep">添加步骤</t-button>
+        <view class="section__action" bindtap="addStep">
+          <t-icon name="add" size="36rpx" />
+          <text>添加步骤</text>
+        </view>
       </view>
-      <view class="step-block" wx:for="{{steps}}" wx:key="id">
+      <view class="step-block" wx:for="{{steps}}" wx:for-item="step" wx:for-index="stepIndex" wx:key="id">
         <view class="step-block__top">
-          <text class="step-block__index">步骤 {{item.order}}</text>
-          <t-icon name="delete" size="40rpx" data-index="{{index}}" bind:tap="removeStep" />
+          <text class="step-block__index">步骤 {{step.order}}</text>
+          <t-icon name="delete" size="40rpx" data-index="{{stepIndex}}" bind:tap="removeStep" />
         </view>
         <t-textarea
           placeholder="这一步怎么做"
-          value="{{item.content}}"
+          value="{{step.content}}"
           maxlength="500"
-          data-index="{{index}}"
+          data-index="{{stepIndex}}"
           bind:change="onStepContentChange"
         />
         <view class="step-block__ings-label">本步用到的配料</view>
-        <t-checkbox-group
-          value="{{item.ingredientIds}}"
-          data-index="{{index}}"
-          bind:change="onStepIngChange"
-        >
-          <t-checkbox
+        <view wx:if="{{!ingredients.length}}" class="ing-empty small">请先添加配料</view>
+        <view wx:else class="step-ing-grid">
+          <view
             wx:for="{{ingredients}}"
             wx:for-item="ing"
+            wx:for-index="ingIndex"
             wx:key="id"
-            wx:if="{{ing.name}}"
-            value="{{ing.id}}"
-            label="{{ing.name}}{{ing.amount ? ' ' + ing.amount : ''}}{{ing.unit || ''}}"
-          />
-        </t-checkbox-group>
+            class="step-ing-chip {{utils.includes(step.ingredientIds, ing.id) ? 'step-ing-chip--active' : ''}}"
+            data-step-index="{{stepIndex}}"
+            data-ing-id="{{ing.id}}"
+            catchtap="toggleStepIngredient"
+          >{{ing.name}}</view>
+        </view>
       </view>
     </view>
 
@@ -103,4 +88,43 @@
       <t-button theme="primary" size="large" block loading="{{saving}}" bindtap="onSave">保存</t-button>
     </view>
   </block>
+
+  <t-popup visible="{{pantryVisible}}" placement="bottom" bind:visible-change="onPantryVisibleChange">
+    <view class="pantry-sheet">
+      <view class="pantry-sheet__head">
+        <text class="pantry-sheet__title">从配菜库选择</text>
+        <t-icon name="close" size="40rpx" bind:tap="closePantryPicker" />
+      </view>
+
+      <scroll-view scroll-y class="pantry-sheet__body" enhanced show-scrollbar="{{false}}">
+        <view wx:if="{{pantryLoading}}" class="pantry-sheet__loading">
+          <t-loading theme="circular" size="40rpx" text="加载配菜库…" />
+        </view>
+        <block wx:else>
+          <view wx:if="{{!pantrySections.length}}" class="ing-empty">配菜库还是空的，请先去配菜库添加</view>
+          <view class="pantry-section" wx:for="{{pantrySections}}" wx:for-item="section" wx:for-index="sectionIndex" wx:key="groupId">
+            <view class="pantry-section__title">{{section.groupName}}</view>
+            <view class="pantry-section__chips">
+              <view
+                wx:for="{{section.items}}"
+                wx:for-item="item"
+                wx:for-index="itemIndex"
+                wx:key="id"
+                class="pantry-chip {{item.selected ? 'pantry-chip--active' : ''}}"
+                data-section-index="{{sectionIndex}}"
+                data-item-index="{{itemIndex}}"
+                bindtap="togglePantryItem"
+              >{{item.name}}</view>
+            </view>
+          </view>
+        </block>
+      </scroll-view>
+
+      <view class="pantry-sheet__foot">
+        <t-button theme="primary" size="large" block bindtap="confirmPantryPicker">
+          确定{{selectedPantryIds.length ? '（' + selectedPantryIds.length + '）' : ''}}
+        </t-button>
+      </view>
+    </view>
+  </t-popup>
 </view>

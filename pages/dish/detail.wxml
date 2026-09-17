@@ -22,12 +22,14 @@
     <view class="section">
       <view class="section__head">配料清单</view>
       <view wx:if="{{!dish.ingredients.length}}" class="section__empty">暂无配料</view>
-      <view wx:else class="ing-list">
-        <view class="ing-item" wx:for="{{dish.ingredients}}" wx:key="id">
-          <text class="ing-item__name">{{item.name}}</text>
-          <text class="ing-item__amount">{{item.amount}}{{item.unit}}</text>
+      <block wx:else>
+        <view class="ing-group" wx:for="{{ingredientGroups}}" wx:for-item="group" wx:key="groupId">
+          <view class="ing-group__title">{{group.groupName}}</view>
+          <view class="ing-group__chips">
+            <view class="ing-chip" wx:for="{{group.items}}" wx:for-item="item" wx:key="id">{{item.name}}</view>
+          </view>
         </view>
-      </view>
+      </block>
     </view>
 
     <view class="section">

@@ -5,6 +5,7 @@ Page({
     id: '',
     loading: true,
     dish: null,
+    ingredientGroups: [],
     stepViews: [],
   },
 
@@ -32,6 +33,21 @@ Page({
       dish.ingredients.forEach((ing) => {
         ingMap[ing.id] = ing;
       });
+      const groupMap = {};
+      const groupOrder = [];
+      dish.ingredients.forEach((ing) => {
+        const key = ing.groupId || ing.groupName || '其他';
+        if (!groupMap[key]) {
+          groupMap[key] = {
+            groupId: ing.groupId || '',
+            groupName: ing.groupName || '其他',
+            items: [],
+          };
+          groupOrder.push(key);
+        }
+        groupMap[key].items.push(ing);
+      });
+      const ingredientGroups = groupOrder.map((key) => groupMap[key]);
       const stepViews = dish.steps.map((step) => ({
         ...step,
         ingredientNames: (step.ingredientIds || [])
@@ -43,7 +59,7 @@ Page({
           .filter(Boolean),
       }));
       wx.setNavigationBarTitle({ title: dish.name || '菜品详情' });
-      this.setData({ dish, stepViews, loading: false });
+      this.setData({ dish, ingredientGroups, stepViews, loading: false });
     } catch (e) {
       this.setData({ loading: false });
       wx.showToast({ title: e.message || '加载失败', icon: 'none' });
