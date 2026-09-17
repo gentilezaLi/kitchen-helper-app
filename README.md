@@ -1,70 +1,63 @@
-# TDesign 通用页面模板
+# 厨房小助手
 
-基于 TDesign 打造的通用页面模板，包含通用的登陆注册、个人中心、设置中心、信息流等等功能。
+自用微信小程序：记录菜谱大类、菜品、配料与分步烹饪说明，封面图与数据保存在微信云开发。
 
-## 模版功能预览
+## 功能
 
-### 首页
+- 微信一键登录（头像 + 昵称）
+- 菜谱大类：新建 / 重命名 / 删除（首次登录预置「家常菜」「凉菜」）
+- 菜品：封面、配料清单、分步说明，每步可勾选用到的配料
+- 数据按 openid 隔离，云函数读写
 
-<div style="display: flex">
-  <img width="375" alt="image" src="https://tdesign.gtimg.com/miniprogram/template/home-1.png">
-  <img width="375" alt="image" src="https://tdesign.gtimg.com/miniprogram/template/home-2.png">
-</div>
+## 本地启动
 
-### 信息发布
-
-<img width="375" alt="image" src="https://tdesign.gtimg.com/miniprogram/template/publish-1.png">
-
-### 搜索页
-
-<img width="375" alt="image" src="https://tdesign.gtimg.com/miniprogram/template/search-1.png">
-
-### 个人中心
-<div style="display: flex">
-  <img width="375" alt="image" src="https://tdesign.gtimg.com/miniprogram/template/user-1.png">
-  <img width="375" alt="image" src="https://tdesign.gtimg.com/miniprogram/template/user-2.png">
-  <img width="375" alt="image" src="https://tdesign.gtimg.com/miniprogram/template/user-3.png">
-</div>
-
-
-### 设置中心
-
-<img width="375" alt="image" src="https://tdesign.gtimg.com/miniprogram/template/setting-1.png">
-
-### 消息中心
-
-<img width="375" alt="image" src="https://tdesign.gtimg.com/miniprogram/template/message-1.png">
-
-
-## 开发预览
-### 目录结构（TODO: 生成目录结构树）
-
-
-### 在开发者工具中预览
+1. 安装依赖并构建 npm
 
 ```bash
-# 安装项目依赖
 npm install
-
 ```
 
-打开[微信开发者工具](https://mp.weixin.qq.com/debug/wxadoc/dev/devtools/download.html)，导入整个项目，构建 npm 包，就可以预览示例了。
+打开微信开发者工具 → 导入本项目 → **工具 → 构建 npm**。
 
-### 基础库版本
+2. 开通云开发
 
-最低基础库版本`^2.6.5`
+- 开发者工具顶部 **云开发** → 开通并创建环境
+- 将环境 ID 填入 [`config.js`](config.js) 的 `cloudEnv`（也可留空使用默认环境）
+- 在云开发控制台创建集合：`users`、`categories`、`dishes`（权限建议仅创建者可读写；业务写入走云函数）
 
+3. 上传云函数
 
-## 贡献成员
+右键 `cloudfunctions/login`、`category`、`dish` → **上传并部署：云端安装依赖**。
 
-<a href="https://github.com/TDesignOteam/tdesign-miniprogram-starter/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=TDesignOteam/tdesign-miniprogram-starter" />
-</a>
+4. 预览
 
-## 反馈
+编译后即可在模拟器/真机调试。先到「我的」完成登录，再回「菜谱」管理大类与菜品。
 
-有任何问题，建议通过 [Github issues](https://github.com/TDesignOteam/tdesign-miniprogram-starter/issues) 反馈。
+## 目录结构
 
-## 开源协议
+```text
+pages/
+  home/           # 菜谱大类
+  category/       # 某大类下的菜品列表
+  dish/           # 详情 / 编辑（含封面上传）
+  login/          # 微信一键登录
+  my/             # 我的
+  setting/        # 设置 / 退出登录
+cloudfunctions/
+  login/
+  category/
+  dish/
+api/cloud.js      # 云函数与上传封装
+```
 
-TDesign 遵循 [MIT 协议](https://github.com/TDesignOteam/tdesign-miniprogram-starter/blob/main/LICENSE)。
+## 数据模型（dishes 内嵌）
+
+```js
+ingredients: [{ id, name, amount, unit, sort }]
+steps: [{ id, order, content, ingredientIds: [] }]
+```
+
+## 技术栈
+
+- 微信小程序 + TDesign Miniprogram
+- 微信云开发（云函数 / 云数据库 / 云存储）

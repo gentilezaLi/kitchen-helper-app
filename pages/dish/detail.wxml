@@ -1,0 +1,59 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="loading-wrap">
+    <t-loading theme="circular" size="48rpx" text="加载中" />
+  </view>
+
+  <block wx:elif="{{dish}}">
+    <view class="cover-wrap">
+      <t-image
+        wx:if="{{dish.coverFileId}}"
+        class="cover"
+        src="{{dish.coverFileId}}"
+        mode="aspectFill"
+      />
+      <view wx:else class="cover cover--placeholder">暂无封面</view>
+    </view>
+
+    <view class="section">
+      <view class="section__title">{{dish.name}}</view>
+      <view wx:if="{{dish.remark}}" class="section__remark">{{dish.remark}}</view>
+    </view>
+
+    <view class="section">
+      <view class="section__head">配料清单</view>
+      <view wx:if="{{!dish.ingredients.length}}" class="section__empty">暂无配料</view>
+      <view wx:else class="ing-list">
+        <view class="ing-item" wx:for="{{dish.ingredients}}" wx:key="id">
+          <text class="ing-item__name">{{item.name}}</text>
+          <text class="ing-item__amount">{{item.amount}}{{item.unit}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section__head">烹饪步骤</view>
+      <view wx:if="{{!stepViews.length}}" class="section__empty">暂无步骤</view>
+      <view wx:else class="step-list">
+        <view class="step-item" wx:for="{{stepViews}}" wx:key="id">
+          <view class="step-item__order">步骤 {{item.order}}</view>
+          <view class="step-item__content">{{item.content}}</view>
+          <view wx:if="{{item.ingredientNames.length}}" class="step-item__ings">
+            <text class="label">本步配料：</text>
+            <t-tag
+              wx:for="{{item.ingredientNames}}"
+              wx:for-item="ingName"
+              wx:key="*this"
+              class="tag"
+              variant="light"
+              size="small"
+            >{{ingName}}</t-tag>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="footer">
+      <t-button theme="primary" size="large" block bindtap="goEdit">编辑菜品</t-button>
+    </view>
+  </block>
+</view>

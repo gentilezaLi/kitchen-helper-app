@@ -1,20 +1,11 @@
 <t-navbar title="设置" left-arrow />
 <view class="setting">
-  <t-cell-group wx:for="{{menuData}}" wx:for-item="item" wx:key="index" t-class="cell-group-class" theme="card">
-    <t-cell
-      wx:for="{{item}}"
-      wx:for-item="carditem"
-      wx:key="cardkey"
-      title="{{carditem.title}}"
-      hover
-      arrow
-      left-icon="app"
-      url="{{carditem.url}}"
-      bordered="true"
-      leftIcon="{{carditem.icon}}"
-      data-data="{{carditem}}"
-      bindclick="onEleClick"
-    />
+  <t-cell-group theme="card" t-class="cell-group-class">
+    <t-cell title="关于厨房小助手" description="自用菜谱记录工具" leftIcon="info-circle" />
+  </t-cell-group>
+
+  <t-cell-group wx:if="{{isLogin}}" theme="card" t-class="cell-group-class">
+    <t-cell title="退出登录" leftIcon="logout" hover bind:click="onLogout" />
   </t-cell-group>
 </view>
 

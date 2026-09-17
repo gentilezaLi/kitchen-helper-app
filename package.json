@@ -1,6 +1,6 @@
 {
-  "name": "tdesign-miniprogram-starter",
-  "version": "0.0.2",
+  "name": "kitchen-helper-app",
+  "version": "0.1.0",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -12,11 +12,11 @@
   "keywords": [
     "wechat",
     "miniprogram",
-    "starter"
+    "kitchen"
   ],
-  "author": "leejim",
+  "author": "",
   "license": "MIT",
-  "description": "a start-kit for wechat miniprogram powerby TDesign miniprogram",
+  "description": "厨房小助手 - 自用菜谱记录小程序",
   "dependencies": {
     "tdesign-miniprogram": "^1.11.2"
   },

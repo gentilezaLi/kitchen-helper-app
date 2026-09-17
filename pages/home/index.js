@@ -1,82 +1,115 @@
-import Message from 'tdesign-miniprogram/message/index';
-import request from '~/api/request';
-
-// 获取应用实例
-// const app = getApp()
+import { callCloud } from '~/api/cloud';
 
 Page({
   data: {
-    enable: false,
-    swiperList: [],
-    cardInfo: [],
-    // 发布
-    motto: 'Hello World',
-    userInfo: {},
-    hasUserInfo: false,
-    canIUse: wx.canIUse('button.open-type.getUserInfo'),
-    canIUseGetUserProfile: false,
-    canIUseOpenData: wx.canIUse('open-data.type.userAvatarUrl') && wx.canIUse('open-data.type.userNickName'), // 如需尝试获取用户信息可改为false
+    loading: true,
+    categories: [],
+    dialogVisible: false,
+    dialogMode: 'create',
+    editingId: '',
+    inputName: '',
+    isLogin: false,
   },
-  // 生命周期
-  async onReady() {
-    const [cardRes, swiperRes] = await Promise.all([
-      request('/home/cards').then((res) => res.data),
-      request('/home/swipers').then((res) => res.data),
-    ]);
 
+  onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ value: 'home' });
+    }
+    const isLogin = !!wx.getStorageSync('openid');
+    this.setData({ isLogin });
+    if (isLogin) {
+      this.loadCategories();
+    } else {
+      this.setData({ loading: false, categories: [] });
+    }
+  },
+
+  async loadCategories() {
+    this.setData({ loading: true });
+    try {
+      const res = await callCloud('category', { action: 'list' });
+      this.setData({ categories: res.data || [], loading: false });
+    } catch (e) {
+      this.setData({ loading: false });
+      wx.showToast({ title: e.message || '加载失败', icon: 'none' });
+    }
+  },
+
+  goLogin() {
+    wx.navigateTo({ url: '/pages/login/login' });
+  },
+
+  openCreate() {
+    if (!this.data.isLogin) {
+      this.goLogin();
+      return;
+    }
     this.setData({
-      cardInfo: cardRes.data,
-      focusCardInfo: cardRes.data.slice(0, 3),
-      swiperList: swiperRes.data,
+      dialogVisible: true,
+      dialogMode: 'create',
+      editingId: '',
+      inputName: '',
     });
   },
-  onLoad(option) {
-    if (wx.getUserProfile) {
-      this.setData({
-        canIUseGetUserProfile: true,
-      });
+
+  openRename(e) {
+    const { id, name } = e.currentTarget.dataset;
+    this.setData({
+      dialogVisible: true,
+      dialogMode: 'rename',
+      editingId: id,
+      inputName: name,
+    });
+  },
+
+  onInputChange(e) {
+    this.setData({ inputName: e.detail.value });
+  },
+
+  closeDialog() {
+    this.setData({ dialogVisible: false });
+  },
+
+  async confirmDialog() {
+    const { dialogMode, inputName, editingId } = this.data;
+    const name = (inputName || '').trim();
+    if (!name) {
+      wx.showToast({ title: '请输入名称', icon: 'none' });
+      return;
     }
-    if (option.oper) {
-      let content = '';
-      if (option.oper === 'release') {
-        content = '发布成功';
-      } else if (option.oper === 'save') {
-        content = '保存成功';
+    try {
+      if (dialogMode === 'create') {
+        await callCloud('category', { action: 'create', name });
+      } else {
+        await callCloud('category', { action: 'update', id: editingId, name });
       }
-      this.showOperMsg(content);
+      this.setData({ dialogVisible: false });
+      this.loadCategories();
+    } catch (e) {
+      wx.showToast({ title: e.message || '操作失败', icon: 'none' });
     }
   },
-  onRefresh() {
-    this.refresh();
-  },
-  async refresh() {
-    this.setData({
-      enable: true,
-    });
-    const [cardRes, swiperRes] = await Promise.all([
-      request('/home/cards').then((res) => res.data),
-      request('/home/swipers').then((res) => res.data),
-    ]);
 
-    setTimeout(() => {
-      this.setData({
-        enable: false,
-        cardInfo: cardRes.data,
-        swiperList: swiperRes.data,
-      });
-    }, 1500);
-  },
-  showOperMsg(content) {
-    Message.success({
-      context: this,
-      offset: [120, 32],
-      duration: 4000,
-      content,
-    });
-  },
-  goRelease() {
+  onCategoryTap(e) {
+    const { id, name } = e.currentTarget.dataset;
     wx.navigateTo({
-      url: '/pages/release/index',
+      url: `/pages/category/dishes?id=${id}&name=${encodeURIComponent(name)}`,
     });
+  },
+
+  async onDelete(e) {
+    const { id, name } = e.currentTarget.dataset;
+    const { confirm } = await wx.showModal({
+      title: '删除大类',
+      content: `确定删除「${name}」？其下菜品也会一并删除。`,
+    });
+    if (!confirm) return;
+    try {
+      await callCloud('category', { action: 'remove', id });
+      wx.showToast({ title: '已删除' });
+      this.loadCategories();
+    } catch (err) {
+      wx.showToast({ title: err.message || '删除失败', icon: 'none' });
+    }
   },
 });

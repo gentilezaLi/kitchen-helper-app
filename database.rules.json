@@ -1,0 +1,14 @@
+{
+  "users": {
+    "read": "doc._openid == auth.openid",
+    "write": false
+  },
+  "categories": {
+    "read": "doc._openid == auth.openid",
+    "write": false
+  },
+  "dishes": {
+    "read": "doc._openid == auth.openid",
+    "write": false
+  }
+}

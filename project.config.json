@@ -1,5 +1,5 @@
 {
-  "description": "项目配置文件，详见文档：https://developers.weixin.qq.com/miniprogram/dev/devtools/projectconfig.html",
+  "description": "厨房小助手 - 微信小程序",
   "packOptions": {
     "ignore": [],
     "include": []
@@ -45,12 +45,18 @@
       "less"
     ],
     "condition": false,
-    "ignoreUploadUnusedFiles": true
+    "ignoreUploadUnusedFiles": true,
+    "localPlugins": false,
+    "compileWorklet": false,
+    "lessSetting": {
+      "commonUseFilePath": "app.less"
+    }
   },
   "compileType": "miniprogram",
   "libVersion": "3.7.8",
-  "appid": "wx0ee80a2f23dbd157",
-  "projectname": "miniprogram-starter",
+  "appid": "wx3d7e4a4cf65661f4",
+  "projectname": "厨房小助手",
+  "cloudfunctionRoot": "cloudfunctions/",
   "condition": {
     "miniprogram": {
       "list": [
@@ -61,41 +67,21 @@
           "scene": null
         },
         {
-          "name": "loginCode",
-          "pathName": "pages/loginCode/loginCode",
-          "query": "",
-          "scene": null
-        },
-        {
           "name": "my",
           "pathName": "pages/my/index",
           "query": "",
           "scene": null
         },
         {
-          "name": "info-edit",
-          "pathName": "pages/my/info-edit/index",
+          "name": "home",
+          "pathName": "pages/home/index",
           "query": "",
-          "scene": null
-        },
-        {
-          "name": "dataCenter",
-          "pathName": "pages/dataCenter/index",
-          "query": "",
-          "scene": null
-        },
-        {
-          "name": "release",
-          "pathName": "pages/release/index",
-          "query": "",
-          "launchMode": "default",
           "scene": null
         },
         {
           "name": "setting",
           "pathName": "pages/setting/index",
           "query": "",
-          "launchMode": "default",
           "scene": null
         }
       ]
@@ -104,5 +90,6 @@
   "editorSetting": {
     "tabIndent": "insertSpaces",
     "tabSize": 2
-  }
+  },
+  "simulatorPluginLibVersion": {}
 }

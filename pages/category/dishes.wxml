@@ -1,0 +1,43 @@
+<view class="page">
+  <view class="header">
+    <view class="header__title">{{categoryName}}</view>
+    <t-button theme="primary" size="small" icon="add" bindtap="goCreate">新建菜品</t-button>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-wrap">
+    <t-loading theme="circular" size="48rpx" text="加载中" />
+  </view>
+
+  <view wx:elif="{{!dishes.length}}" class="empty-wrap">
+    <t-empty description="这个分类还没有菜，去记一道吧">
+      <t-button slot="action" theme="primary" size="medium" bindtap="goCreate">新建菜品</t-button>
+    </t-empty>
+  </view>
+
+  <view wx:else class="dish-list">
+    <t-swipe-cell wx:for="{{dishes}}" wx:key="_id">
+      <view class="dish-card" data-id="{{item._id}}" bindtap="goDetail">
+        <t-image
+          wx:if="{{item.coverFileId}}"
+          class="dish-card__cover"
+          src="{{item.coverFileId}}"
+          mode="aspectFill"
+          shape="round"
+        />
+        <view wx:else class="dish-card__cover dish-card__cover--placeholder">暂无封面</view>
+        <view class="dish-card__body">
+          <view class="dish-card__name">{{item.name}}</view>
+          <view class="dish-card__meta">配料 {{item.ingredients.length}} · 步骤 {{item.steps.length}}</view>
+        </view>
+      </view>
+      <view slot="right" class="swipe-actions">
+        <view
+          class="swipe-btn delete"
+          data-id="{{item._id}}"
+          data-name="{{item.name}}"
+          catchtap="onDelete"
+        >删除</view>
+      </view>
+    </t-swipe-cell>
+  </view>
+</view>

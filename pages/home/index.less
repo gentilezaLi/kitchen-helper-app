@@ -1,39 +1,53 @@
 @import '/variable.less';
 
-@home-tab-item-height: 96rpx;
+.page {
+  min-height: calc(100vh - @tab-bar-height);
+  background: @bg-color;
+  padding-bottom: 48rpx;
+}
 
-.home-container {
-  height: calc(100vh - @tab-bar-height);
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx;
+  background: @bg-color-white;
 
-  .home-content {
-    height: calc(100% - @nav-bar-height);
-  }
-
-  .t-tabs {
-    --td-tab-item-tag-height: @home-tab-item-height;
-    --td-tab-font-size: @font-size-small;
-    width: 100%;
-    height: 100%;
-
-    &__content {
-      height: calc(100% - @home-tab-item-height);
-      overflow: auto;
-      background-color: @bg-color;
-    }
-  }
-
-  .home-card-list {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 24rpx 12rpx;
-    padding: 24rpx;
-    background-color: @bg-color;
+  &__title {
+    font-size: 34rpx;
+    font-weight: 600;
+    color: @gy1;
   }
 }
 
-.home-release {
-  position: fixed;
-  bottom: 208rpx;
-  right: 32rpx;
+.loading-wrap,
+.empty-wrap {
+  padding-top: 160rpx;
+}
+
+.list {
+  margin-top: 24rpx;
+  background: @bg-color-white;
+}
+
+.swipe-actions {
+  display: flex;
+  height: 100%;
+}
+
+.swipe-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140rpx;
+  color: #fff;
+  font-size: 28rpx;
+
+  &.rename {
+    background: @brand7-normal;
+  }
+
+  &.delete {
+    background: #e34d59;
+  }
 }

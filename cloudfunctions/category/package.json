@@ -1,0 +1,9 @@
+{
+  "name": "category",
+  "version": "1.0.0",
+  "description": "菜谱大类 CRUD",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

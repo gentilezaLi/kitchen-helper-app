@@ -1,0 +1,106 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="loading-wrap">
+    <t-loading theme="circular" size="48rpx" text="加载中" />
+  </view>
+
+  <block wx:else>
+    <view class="section">
+      <view class="section__head">基本信息</view>
+      <t-input label="菜名" placeholder="例如：红烧肉" value="{{name}}" maxlength="30" clearable bind:change="onNameChange" />
+      <t-textarea
+        label="备注"
+        placeholder="口味、份量等可选备注"
+        value="{{remark}}"
+        maxlength="200"
+        indicator
+        bind:change="onRemarkChange"
+      />
+      <view class="upload-label">封面图</view>
+      <t-upload
+        media-type="{{['image']}}"
+        files="{{coverFiles}}"
+        max="{{1}}"
+        bind:add="onCoverAdd"
+        bind:remove="onCoverRemove"
+      />
+    </view>
+
+    <view class="section">
+      <view class="section__head row">
+        <text>配料清单</text>
+        <t-button size="small" variant="outline" theme="primary" bindtap="addIngredient">添加配料</t-button>
+      </view>
+      <view class="ing-block" wx:for="{{ingredients}}" wx:key="id">
+        <view class="ing-block__top">
+          <text class="ing-block__index">配料 {{index + 1}}</text>
+          <t-icon name="delete" size="40rpx" data-index="{{index}}" bind:tap="removeIngredient" />
+        </view>
+        <t-input
+          label="名称"
+          placeholder="例如：五花肉"
+          value="{{item.name}}"
+          data-index="{{index}}"
+          data-field="name"
+          bind:change="onIngFieldChange"
+        />
+        <view class="ing-row">
+          <t-input
+            label="用量"
+            placeholder="500"
+            value="{{item.amount}}"
+            data-index="{{index}}"
+            data-field="amount"
+            bind:change="onIngFieldChange"
+          />
+          <t-input
+            label="单位"
+            placeholder="克"
+            value="{{item.unit}}"
+            data-index="{{index}}"
+            data-field="unit"
+            bind:change="onIngFieldChange"
+          />
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section__head row">
+        <text>烹饪步骤</text>
+        <t-button size="small" variant="outline" theme="primary" bindtap="addStep">添加步骤</t-button>
+      </view>
+      <view class="step-block" wx:for="{{steps}}" wx:key="id">
+        <view class="step-block__top">
+          <text class="step-block__index">步骤 {{item.order}}</text>
+          <t-icon name="delete" size="40rpx" data-index="{{index}}" bind:tap="removeStep" />
+        </view>
+        <t-textarea
+          placeholder="这一步怎么做"
+          value="{{item.content}}"
+          maxlength="500"
+          data-index="{{index}}"
+          bind:change="onStepContentChange"
+        />
+        <view class="step-block__ings-label">本步用到的配料</view>
+        <t-checkbox-group
+          value="{{item.ingredientIds}}"
+          data-index="{{index}}"
+          bind:change="onStepIngChange"
+        >
+          <t-checkbox
+            wx:for="{{ingredients}}"
+            wx:for-item="ing"
+            wx:key="id"
+            wx:if="{{ing.name}}"
+            value="{{ing.id}}"
+            label="{{ing.name}}{{ing.amount ? ' ' + ing.amount : ''}}{{ing.unit || ''}}"
+          />
+        </t-checkbox-group>
+      </view>
+    </view>
+
+    <view class="footer">
+      <t-button theme="primary" size="large" block loading="{{saving}}" bindtap="onSave">保存</t-button>
+    </view>
+  </block>
+</view>

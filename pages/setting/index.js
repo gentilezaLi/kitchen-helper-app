@@ -3,54 +3,26 @@ import useToastBehavior from '~/behaviors/useToast';
 Page({
   behaviors: [useToastBehavior],
   data: {
-    menuData: [
-      [
-        {
-          title: '通用设置',
-          url: '',
-          icon: 'app',
-        },
-        {
-          title: '通知设置',
-          url: '',
-          icon: 'notification',
-        },
-      ],
-      [
-        {
-          title: '深色模式',
-          url: '',
-          icon: 'image',
-        },
-        {
-          title: '字体大小',
-          url: '',
-          icon: 'chart',
-        },
-        {
-          title: '播放设置',
-          url: '',
-          icon: 'sound',
-        },
-      ],
-      [
-        {
-          title: '账号安全',
-          url: '',
-          icon: 'secured',
-        },
-        {
-          title: '隐私',
-          url: '',
-          icon: 'info-circle',
-        },
-      ],
-    ],
+    isLogin: false,
   },
 
-  onEleClick(e) {
-    const { title, url } = e.currentTarget.dataset.data;
-    if (url) return;
-    this.onShowToast('#t-toast', title);
+  onShow() {
+    this.setData({ isLogin: !!wx.getStorageSync('openid') });
+  },
+
+  onLogout() {
+    wx.showModal({
+      title: '退出登录',
+      content: '确定退出？菜谱数据仍保存在云端。',
+      success: (res) => {
+        if (!res.confirm) return;
+        wx.removeStorageSync('openid');
+        wx.removeStorageSync('userInfo');
+        const app = getApp();
+        app.globalData.userInfo = null;
+        wx.showToast({ title: '已退出' });
+        this.setData({ isLogin: false });
+      },
+    });
   },
 });

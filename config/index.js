@@ -1,6 +1,4 @@
-/** 是否使用mock代替api返回 */
-export const config = {
-  useMock: true,
-};
+import config from '../config';
 
+export { config };
 export default { config };
