@@ -1,12 +1,20 @@
 {
   "navigationBarTitleText": "菜谱",
+  "navigationBarBackgroundColor": "#ffe8ef",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#fff5f7",
+  "backgroundColorTop": "#ffe8ef",
+  "backgroundColorBottom": "#fff5f7",
   "usingComponents": {
+    "t-side-bar": "tdesign-miniprogram/side-bar/side-bar",
+    "t-side-bar-item": "tdesign-miniprogram/side-bar-item/side-bar-item",
     "t-button": "tdesign-miniprogram/button/button",
     "t-icon": "tdesign-miniprogram/icon/icon",
     "t-input": "tdesign-miniprogram/input/input",
     "t-empty": "tdesign-miniprogram/empty/empty",
     "t-loading": "tdesign-miniprogram/loading/loading",
-    "t-cell": "tdesign-miniprogram/cell/cell",
-    "t-swipe-cell": "tdesign-miniprogram/swipe-cell/swipe-cell"
+    "t-image": "tdesign-miniprogram/image/image",
+    "t-tag": "tdesign-miniprogram/tag/tag",
+    "t-dialog": "tdesign-miniprogram/dialog/dialog"
   }
 }

@@ -1,70 +1,135 @@
-<view class="page">
+<view class="page menu-page">
   <view wx:if="{{!isLogin}}" class="empty-wrap">
-    <t-empty description="登录后开始记录你的菜谱">
+    <t-empty description="登录后开始记录你的菜谱" t-class="empty-dark">
       <t-button slot="action" theme="primary" size="medium" bindtap="goLogin">微信一键登录</t-button>
     </t-empty>
   </view>
 
-  <block wx:else>
-    <view class="header">
-      <view class="header__title">我的菜谱大类</view>
-      <t-button theme="primary" size="small" icon="add" bindtap="openCreate">新建大类</t-button>
-    </view>
-
-    <view wx:if="{{formVisible}}" class="form-card">
-      <view class="form-card__title">{{formMode === 'create' ? '新建大类' : '重命名大类'}}</view>
-      <t-input
-        placeholder="例如：家常菜、凉菜、汤羹"
-        value="{{inputName}}"
-        maxlength="20"
-        clearable
-        focus
-        bind:change="onInputChange"
-        bind:blur="onInputChange"
-      />
-      <view class="form-card__actions">
-        <t-button size="medium" variant="outline" bindtap="closeForm">取消</t-button>
-        <t-button size="medium" theme="primary" loading="{{submitting}}" bindtap="submitForm">保存</t-button>
-      </view>
-    </view>
-
-    <view wx:if="{{loading}}" class="loading-wrap">
-      <t-loading theme="circular" size="48rpx" text="加载中" />
-    </view>
-
-    <view wx:elif="{{!categories.length}}" class="empty-wrap">
-      <t-empty description="还没有大类，先新建一个吧">
-        <t-button slot="action" theme="primary" size="medium" bindtap="openCreate">新建大类</t-button>
-      </t-empty>
-    </view>
-
-    <view wx:else class="list">
-      <t-swipe-cell wx:for="{{categories}}" wx:key="_id" class="list-item">
-        <t-cell
-          title="{{item.name}}"
-          arrow
-          hover
-          data-id="{{item._id}}"
-          data-name="{{item.name}}"
-          bind:click="onCategoryTap"
-        >
-          <t-icon slot="left-icon" name="app" size="44rpx" />
-        </t-cell>
-        <view slot="right" class="swipe-actions">
-          <view
-            class="swipe-btn rename"
-            data-id="{{item._id}}"
-            data-name="{{item.name}}"
-            catchtap="openRename"
-          >重命名</view>
-          <view
-            class="swipe-btn delete"
-            data-id="{{item._id}}"
-            data-name="{{item.name}}"
-            catchtap="onDelete"
-          >删除</view>
-        </view>
-      </t-swipe-cell>
+  <block wx:elif="{{loading}}">
+    <view class="loading-wrap">
+      <t-loading theme="circular" size="48rpx" text="加载中…" />
     </view>
   </block>
+
+  <block wx:else>
+    <view class="menu-layout">
+      <!-- 左侧大类 -->
+      <view class="menu-aside">
+        <scroll-view scroll-y class="menu-aside__scroll" enhanced show-scrollbar="{{false}}">
+          <t-side-bar value="{{activeCategoryId}}" bind:change="onSideChange">
+            <t-side-bar-item
+              wx:for="{{categories}}"
+              wx:key="_id"
+              value="{{item._id}}"
+              label="{{item.name}}"
+            />
+          </t-side-bar>
+          <view wx:if="{{!categories.length}}" class="aside-empty">暂无大类</view>
+        </scroll-view>
+        <view class="menu-aside__footer">
+          <t-button
+            theme="light"
+            size="small"
+            variant="outline"
+            icon="add"
+            block
+            bindtap="openCreateCategory"
+          >新建大类</t-button>
+        </view>
+      </view>
+
+      <!-- 右侧小类（菜品） -->
+      <view class="menu-main">
+        <view class="menu-main__toolbar">
+          <view class="menu-main__title-row">
+            <text class="menu-main__title">{{activeCategoryName || '请选择大类'}}</text>
+            <view wx:if="{{activeCategoryId}}" class="menu-main__ops">
+              <t-icon name="edit" size="36rpx" bind:tap="openRenameCategory" />
+              <t-icon name="delete" size="36rpx" bind:tap="onDeleteCategory" />
+            </view>
+          </view>
+          <t-button
+            theme="primary"
+            size="small"
+            icon="add"
+            block
+            disabled="{{!activeCategoryId}}"
+            bindtap="goCreateDish"
+          >新建小类</t-button>
+        </view>
+
+        <scroll-view scroll-y class="menu-main__scroll" enhanced show-scrollbar="{{false}}">
+          <view wx:if="{{dishesLoading}}" class="panel-loading">
+            <t-loading theme="circular" size="40rpx" text="加载菜品…" />
+          </view>
+
+          <view wx:elif="{{!activeCategoryId}}" class="panel-empty">
+            <t-empty description="先在左侧新建一个大类" />
+          </view>
+
+          <view wx:elif="{{!dishes.length}}" class="panel-empty">
+            <t-empty description="这个大类还没有菜，点上方新建">
+              <t-button slot="action" theme="primary" size="small" bindtap="goCreateDish">新建小类</t-button>
+            </t-empty>
+          </view>
+
+          <view wx:else class="dish-grid">
+            <view
+              class="dish-card"
+              wx:for="{{dishes}}"
+              wx:key="_id"
+              data-id="{{item._id}}"
+              bindtap="goDishDetail"
+            >
+              <t-image
+                wx:if="{{item.coverFileId}}"
+                class="dish-card__cover"
+                src="{{item.coverFileId}}"
+                mode="aspectFill"
+                shape="round"
+              />
+              <view wx:else class="dish-card__cover dish-card__cover--placeholder">
+                <t-icon name="image" size="48rpx" />
+              </view>
+              <view class="dish-card__body">
+                <view class="dish-card__name">{{item.name}}</view>
+                <view class="dish-card__meta">
+                  <t-tag size="small" variant="light">配料 {{item.ingredients.length}}</t-tag>
+                  <t-tag size="small" variant="light">步骤 {{item.steps.length}}</t-tag>
+                </view>
+              </view>
+              <view
+                class="dish-card__delete"
+                data-id="{{item._id}}"
+                data-name="{{item.name}}"
+                catchtap="onDeleteDish"
+              >
+                <t-icon name="close" size="32rpx" />
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+      </view>
+    </view>
+  </block>
+
+  <t-dialog
+    visible="{{formVisible}}"
+    title="{{formMode === 'create' ? '新建大类' : '重命名大类'}}"
+    confirm-btn="确定"
+    cancel-btn="取消"
+    bind:confirm="submitForm"
+    bind:cancel="closeForm"
+    bind:close="closeForm"
+  >
+    <t-input
+      slot="content"
+      placeholder="例如：家常菜、凉菜"
+      value="{{inputName}}"
+      maxlength="20"
+      clearable
+      bind:change="onInputChange"
+      bind:blur="onInputChange"
+    />
+  </t-dialog>
 </view>

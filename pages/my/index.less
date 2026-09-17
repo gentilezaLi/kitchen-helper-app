@@ -5,15 +5,27 @@
   height: auto;
   box-sizing: border-box;
   padding: 24rpx 0 calc(@tab-bar-height + env(safe-area-inset-bottom));
-  background: @bg-color;
+  background: linear-gradient(180deg, #ffeef3 0%, #fff5f7 45%, #fff8f5 100%);
   overflow: visible;
 
+  --td-cell-bg-color: #ffffff;
+  --td-cell-group-border-color: rgba(212, 86, 122, 0.12);
+  --td-cell-title-color: #4a3038;
+  --td-cell-description-color: #a88490;
+  --td-cell-left-icon-color: #e86b8a;
+  --td-cell-right-icon-color: #a88490;
+  --td-cell-hover-color: rgba(232, 107, 138, 0.06);
+  --td-tag-light-bg-color: rgba(232, 107, 138, 0.12);
+  --td-tag-light-color: #d4567a;
+
   &-info {
-    background-color: #fff;
+    background-color: #ffffff;
     border-radius: 24rpx;
     margin: 0 32rpx;
     padding-bottom: 16rpx;
     overflow: hidden;
+    border: 1rpx solid rgba(212, 86, 122, 0.12);
+    box-shadow: 0 8rpx 24rpx rgba(212, 86, 122, 0.06);
 
     .cell-class-title {
       font-weight: 600 !important;
@@ -30,17 +42,13 @@
       .name {
         line-height: 48rpx;
         font-size: 32rpx;
-        color: #000000e6;
+        color: #4a3038;
         font-weight: 600;
       }
 
       .tags {
         display: flex;
         margin-top: 16rpx;
-
-        --td-text-color-primary: #000000e6;
-        --td-tag-medium-font-size: 20rpx;
-        --td-tag-medium-icon-size: 24rpx;
       }
 
       .tag:not(:last-child) {

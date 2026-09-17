@@ -26,10 +26,11 @@
     }
   ],
   "window": {
-    "backgroundTextStyle": "light",
-    "navigationBarBackgroundColor": "#fff",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#ffe8ef",
     "navigationBarTitleText": "厨房小助手",
-    "navigationBarTextStyle": "black"
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#fff5f7"
   },
   "tabBar": {
     "custom": true,
