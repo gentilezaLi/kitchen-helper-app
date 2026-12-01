@@ -13,6 +13,11 @@ Component({
         label: '配菜库',
       },
       {
+        icon: 'usergroup',
+        value: 'explore',
+        label: '参考',
+      },
+      {
         icon: 'user',
         value: 'my',
         label: '我的',

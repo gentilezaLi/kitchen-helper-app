@@ -8,6 +8,7 @@
 - 菜谱大类：新建 / 重命名 / 删除（首次登录预置「家常菜」「凉菜」）
 - 菜品：封面、配料清单、分步说明，每步可勾选用到的配料
 - 配菜库：食材 / 调料 / 辅料，小类可自行增删改
+- 参考：查看其他人的菜谱和配菜库（只读），可复制单道菜或整份配菜库
 - 数据按 openid 隔离，云函数读写
 
 ## 本地启动
@@ -28,7 +29,7 @@ npm install
 
 3. 上传云函数
 
-右键 `cloudfunctions/login`、`category`、`dish`、`pantry` → **上传并部署：云端安装依赖**。
+右键 `cloudfunctions/login`、`category`、`dish`、`pantry`、`explore` → **上传并部署：云端安装依赖**。
 
 4. 预览
 
@@ -40,6 +41,7 @@ npm install
 pages/
   home/           # 菜谱大类
   pantry/         # 配菜库
+  explore/        # 参考他人菜谱（只读 + 复制）
   category/       # 某大类下的菜品列表
   dish/           # 详情 / 编辑（含封面上传）
   login/          # 微信一键登录
@@ -50,6 +52,7 @@ cloudfunctions/
   category/
   dish/
   pantry/
+  explore/
 api/cloud.js      # 云函数与上传封装
 ```
 

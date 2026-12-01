@@ -6,7 +6,10 @@ Page({
   data: {
     isLogin: false,
     userInfo: {},
-    settingList: [{ name: '设置', icon: 'setting', type: 'setting', url: '/pages/setting/index' }],
+    settingList: [
+      { name: '广告', icon: 'discount', type: 'ad', url: '/pages/ad/hotel' },
+      { name: '设置', icon: 'setting', type: 'setting', url: '/pages/setting/index' },
+    ],
   },
 
   onShow() {

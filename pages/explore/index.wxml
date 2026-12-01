@@ -1,0 +1,33 @@
+<view class="page explore-page">
+  <view wx:if="{{!isLogin}}" class="empty-wrap">
+    <t-empty description="登录后查看其他人的菜谱">
+      <t-button slot="action" theme="primary" size="medium" bindtap="goLogin">微信一键登录</t-button>
+    </t-empty>
+  </view>
+
+  <view wx:elif="{{loading}}" class="loading-wrap">
+    <t-loading theme="circular" size="48rpx" text="加载中…" />
+  </view>
+
+  <view wx:elif="{{!users.length}}" class="empty-wrap">
+    <t-empty description="还没有其他用户，邀请朋友登录后就能参考" />
+  </view>
+
+  <scroll-view wx:else scroll-y class="user-scroll" enhanced show-scrollbar="{{false}}">
+    <t-cell-group>
+      <t-cell
+        wx:for="{{users}}"
+        wx:key="openid"
+        title="{{item.nickName}}"
+        description="{{item.dishCount}} 道菜"
+        arrow
+        hover
+        data-openid="{{item.openid}}"
+        data-name="{{item.nickName}}"
+        bind:click="openUser"
+      >
+        <t-avatar slot="left-icon" image="{{item.avatarUrl}}" icon="user" size="large" />
+      </t-cell>
+    </t-cell-group>
+  </scroll-view>
+</view>

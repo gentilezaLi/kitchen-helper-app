@@ -8,7 +8,7 @@
       <t-image
         wx:if="{{dish.coverFileId}}"
         class="cover"
-        src="{{dish.coverFileId}}"
+        src="{{dish.coverUrl || dish.coverFileId}}"
         mode="aspectFill"
       />
       <view wx:else class="cover cover--placeholder">暂无封面</view>
@@ -55,7 +55,15 @@
     </view>
 
     <view class="footer">
-      <t-button theme="primary" size="large" block bindtap="goEdit">编辑菜品</t-button>
+      <t-button
+        wx:if="{{readonly}}"
+        theme="primary"
+        size="large"
+        block
+        loading="{{copying}}"
+        bindtap="copyDish"
+      >复制到我的菜谱</t-button>
+      <t-button wx:else theme="primary" size="large" block bindtap="goEdit">编辑菜品</t-button>
     </view>
   </block>
 </view>

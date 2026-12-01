@@ -1,0 +1,14 @@
+{
+  "navigationBarTitleText": "参考菜谱",
+  "navigationBarBackgroundColor": "#ffe8ef",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#fff5f7",
+  "usingComponents": {
+    "t-button": "tdesign-miniprogram/button/button",
+    "t-icon": "tdesign-miniprogram/icon/icon",
+    "t-image": "tdesign-miniprogram/image/image",
+    "t-tag": "tdesign-miniprogram/tag/tag",
+    "t-empty": "tdesign-miniprogram/empty/empty",
+    "t-loading": "tdesign-miniprogram/loading/loading"
+  }
+}

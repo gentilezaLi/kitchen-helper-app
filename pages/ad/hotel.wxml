@@ -1,0 +1,77 @@
+<view class="ad-page">
+  <view class="ad-hero">
+    <view class="ad-hero__badge">ANZHEN · MIDNIGHT</view>
+    <view class="ad-hero__title">安贞深夜凌晨特价房</view>
+    <view class="ad-hero__sub">0:00 – 6:00 到店 · 美团同价锁房</view>
+  </view>
+
+  <view class="ad-filter">
+    <view
+      class="ad-filter__chip {{walk10 ? 'ad-filter__chip--on' : ''}}"
+      bindtap="toggleWalk"
+    >
+      <t-icon wx:if="{{walk10}}" name="check" size="28rpx" />
+      <t-icon wx:else name="location" size="28rpx" />
+      <text>步行10分钟内</text>
+    </view>
+    <view
+      class="ad-filter__chip {{nightOnly ? 'ad-filter__chip--on' : ''}}"
+      bindtap="toggleNight"
+    >
+      <t-icon wx:if="{{nightOnly}}" name="check" size="28rpx" />
+      <t-icon wx:else name="time" size="28rpx" />
+      <text>仅凌晨空房</text>
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="ad-list" enhanced show-scrollbar="{{false}}">
+    <view wx:if="{{!hotels.length}}" class="ad-empty">
+      <t-empty description="当前筛选暂无房源，试试放宽条件" />
+    </view>
+
+    <view class="hotel-card" wx:for="{{hotels}}" wx:key="id">
+      <view class="hotel-card__main">
+        <view class="hotel-card__info">
+          <view class="hotel-card__name">{{item.name}}</view>
+          <view class="hotel-card__short">{{item.shortName}}</view>
+          <view class="hotel-card__walk">步行{{item.walkMin}}分钟</view>
+        </view>
+        <view class="hotel-card__price-box">
+          <view class="hotel-card__price">
+            <text class="yen">¥</text>{{item.nightPrice}}
+          </view>
+          <view class="hotel-card__origin">原价 ¥{{item.originPrice}}</view>
+        </view>
+      </view>
+
+      <view class="hotel-card__bottom">
+        <view class="hotel-card__night">凌晨价 ¥{{item.nightPrice}}</view>
+        <view class="hotel-card__btn" data-id="{{item.id}}" bindtap="openLock">扫码锁房 到店付</view>
+      </view>
+    </view>
+
+    <view class="ad-note">房源同步平台公开库存，以酒店当晚实际空房为准</view>
+  </scroll-view>
+
+  <t-dialog
+    visible="{{dialogVisible}}"
+    title="确认锁定凌晨房"
+    confirm-btn="{{confirmBtn}}"
+    cancel-btn="{{cancelBtn}}"
+    bind:confirm="confirmLock"
+    bind:cancel="closeDialog"
+    bind:close="closeDialog"
+    bind:visible-change="onDialogVisibleChange"
+    t-class="ad-dialog"
+  >
+    <view slot="content" class="confirm-box" wx:if="{{current}}">
+      <view class="confirm-box__line">房型：{{current.roomType}}</view>
+      <view class="confirm-box__line">
+        价格：凌晨价
+        <text class="price"> ¥{{current.nightPrice}}</text>
+      </view>
+      <view class="confirm-box__line">使用时段：凌晨0点到6点入住</view>
+      <view class="confirm-box__guarantee">与美团同价保证</view>
+    </view>
+  </t-dialog>
+</view>

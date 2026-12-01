@@ -1,0 +1,123 @@
+@import '/styles/menu-page.less';
+@import '/variable.less';
+
+.profile-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+  background: linear-gradient(180deg, #ffeef3 0%, @theme-bg 28%, #fff 28%);
+}
+
+.profile-head {
+  flex-shrink: 0;
+  padding: 24rpx 24rpx 16rpx;
+
+  &__name {
+    font-size: 34rpx;
+    font-weight: 600;
+    color: @theme-text;
+  }
+
+  &__tip {
+    margin-top: 8rpx;
+    font-size: 22rpx;
+    color: @theme-muted;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16rpx;
+    margin-top: 20rpx;
+  }
+}
+
+.seg {
+  display: flex;
+  padding: 6rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.8);
+
+  &__item {
+    min-width: 120rpx;
+    padding: 10rpx 28rpx;
+    border-radius: 999rpx;
+    text-align: center;
+    font-size: 26rpx;
+    color: @theme-muted;
+
+    &--active {
+      background: @theme-pink-deep;
+      color: #fff;
+      font-weight: 600;
+    }
+  }
+}
+
+.profile-body {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.dish-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.dish-card {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx;
+  border-radius: 20rpx;
+  background: #fff;
+  border: 1rpx solid @theme-line;
+
+  &__cover {
+    width: 112rpx;
+    height: 112rpx;
+    flex-shrink: 0;
+    border-radius: 16rpx;
+    overflow: hidden;
+
+    &--placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(232, 107, 138, 0.1);
+      color: @theme-pink;
+    }
+  }
+
+  &__name {
+    font-size: 30rpx;
+    font-weight: 600;
+    color: @theme-text;
+    margin-bottom: 12rpx;
+  }
+
+  &__meta {
+    display: flex;
+    gap: 12rpx;
+  }
+}
+
+.chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.chip {
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  background: rgba(212, 86, 122, 0.1);
+  border: 1rpx solid @theme-line;
+  color: @theme-text;
+  font-size: 26rpx;
+}

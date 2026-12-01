@@ -1,5 +1,5 @@
 {
-  "pages": ["pages/home/index", "pages/pantry/index", "pages/my/index"],
+  "pages": ["pages/home/index", "pages/pantry/index", "pages/explore/index", "pages/explore/profile", "pages/my/index"],
   "usingComponents": {
     "t-toast": "tdesign-miniprogram/toast/toast"
   },
@@ -23,6 +23,11 @@
       "root": "pages/setting",
       "name": "setting",
       "pages": ["index"]
+    },
+    {
+      "root": "pages/ad",
+      "name": "ad",
+      "pages": ["hotel"]
     }
   ],
   "window": {
@@ -42,6 +47,10 @@
       {
         "pagePath": "pages/pantry/index",
         "text": "配菜库"
+      },
+      {
+        "pagePath": "pages/explore/index",
+        "text": "参考"
       },
       {
         "pagePath": "pages/my/index",

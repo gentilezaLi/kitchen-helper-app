@@ -1,0 +1,32 @@
+@import '/variable.less';
+
+.explore-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding-bottom: calc(@tab-bar-height + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #ffeef3 0%, @theme-bg 40%, #fff8f5 100%);
+  color: @theme-text;
+
+  --td-button-primary-bg-color: @theme-pink-deep;
+  --td-button-primary-border-color: @theme-pink-deep;
+  --td-cell-bg-color: #fff;
+  --td-cell-title-color: @theme-text;
+  --td-cell-description-color: @theme-muted;
+  --td-cell-hover-color: rgba(232, 107, 138, 0.06);
+  --td-empty-description-color: @theme-muted;
+  --td-loading-color: @theme-pink;
+}
+
+.loading-wrap,
+.empty-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 70vh;
+}
+
+.user-scroll {
+  height: calc(100vh - @tab-bar-height - env(safe-area-inset-bottom));
+  padding-top: 16rpx;
+  box-sizing: border-box;
+}

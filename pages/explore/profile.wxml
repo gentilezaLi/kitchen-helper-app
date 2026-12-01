@@ -1,0 +1,100 @@
+<view class="profile-page">
+  <view class="profile-head">
+    <view class="profile-head__name">{{nickName}} 的厨房</view>
+    <view class="profile-head__tip">只可查看，复制后才会进你自己的菜谱</view>
+    <view class="profile-head__actions">
+      <view class="seg">
+        <view class="seg__item {{tab === 'menu' ? 'seg__item--active' : ''}}" data-tab="menu" bindtap="switchTab">菜谱</view>
+        <view class="seg__item {{tab === 'pantry' ? 'seg__item--active' : ''}}" data-tab="pantry" bindtap="switchTab">配菜库</view>
+      </view>
+      <t-button theme="primary" size="small" loading="{{copying}}" bindtap="copyPantry">复制配菜库</t-button>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading-wrap">
+    <t-loading theme="circular" size="48rpx" text="加载中…" />
+  </view>
+
+  <view wx:elif="{{tab === 'menu'}}" class="menu-layout profile-body">
+    <view class="menu-aside">
+      <scroll-view scroll-y class="menu-aside__scroll" enhanced show-scrollbar="{{false}}">
+        <view
+          wx:for="{{categories}}"
+          wx:key="_id"
+          class="aside-item {{activeCategoryId === item._id ? 'aside-item--active' : ''}}"
+          data-id="{{item._id}}"
+          bindtap="onCategoryChange"
+        >
+          <text class="aside-item__text">{{item.name}}</text>
+        </view>
+        <view wx:if="{{!categories.length}}" class="aside-empty">暂无菜谱</view>
+      </scroll-view>
+    </view>
+    <view class="menu-main">
+      <view class="menu-main__toolbar">
+        <text class="menu-main__title">{{activeCategoryName || '菜谱'}}</text>
+      </view>
+      <scroll-view scroll-y class="menu-main__scroll" enhanced show-scrollbar="{{false}}">
+        <view wx:if="{{!dishes.length}}" class="panel-empty">
+          <t-empty description="这个分类还没有菜" />
+        </view>
+        <view wx:else class="dish-list">
+          <view
+            class="dish-card"
+            wx:for="{{dishes}}"
+            wx:key="_id"
+            data-id="{{item._id}}"
+            bindtap="openDish"
+          >
+            <t-image
+              wx:if="{{item.coverFileId}}"
+              class="dish-card__cover"
+              src="{{item.coverUrl || item.coverFileId}}"
+              mode="aspectFill"
+            />
+            <view wx:else class="dish-card__cover dish-card__cover--placeholder">
+              <t-icon name="image" size="40rpx" />
+            </view>
+            <view class="dish-card__body">
+              <view class="dish-card__name">{{item.name}}</view>
+              <view class="dish-card__meta">
+                <t-tag size="small" variant="light">配料 {{item.ingredients.length}}</t-tag>
+                <t-tag size="small" variant="light">步骤 {{item.steps.length}}</t-tag>
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view wx:else class="menu-layout profile-body">
+    <view class="menu-aside">
+      <scroll-view scroll-y class="menu-aside__scroll" enhanced show-scrollbar="{{false}}">
+        <view
+          wx:for="{{pantry}}"
+          wx:key="_id"
+          class="aside-item {{activeGroupId === item._id ? 'aside-item--active' : ''}}"
+          data-id="{{item._id}}"
+          bindtap="onGroupChange"
+        >
+          <text class="aside-item__text">{{item.name}}</text>
+        </view>
+        <view wx:if="{{!pantry.length}}" class="aside-empty">暂无配菜</view>
+      </scroll-view>
+    </view>
+    <view class="menu-main">
+      <view class="menu-main__toolbar">
+        <text class="menu-main__title">{{activeGroupName || '配菜库'}}</text>
+      </view>
+      <scroll-view scroll-y class="menu-main__scroll" enhanced show-scrollbar="{{false}}">
+        <view wx:if="{{!activeItems.length}}" class="panel-empty">
+          <t-empty description="这个分类还没有小类" />
+        </view>
+        <view wx:else class="chip-wrap">
+          <view class="chip" wx:for="{{activeItems}}" wx:key="_id">{{item.name}}</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

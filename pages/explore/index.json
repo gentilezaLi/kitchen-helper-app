@@ -1,0 +1,15 @@
+{
+  "navigationBarTitleText": "参考",
+  "navigationBarBackgroundColor": "#ffe8ef",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#fff5f7",
+  "usingComponents": {
+    "t-button": "tdesign-miniprogram/button/button",
+    "t-avatar": "tdesign-miniprogram/avatar/avatar",
+    "t-cell": "tdesign-miniprogram/cell/cell",
+    "t-cell-group": "tdesign-miniprogram/cell-group/cell-group",
+    "t-empty": "tdesign-miniprogram/empty/empty",
+    "t-loading": "tdesign-miniprogram/loading/loading",
+    "t-tag": "tdesign-miniprogram/tag/tag"
+  }
+}

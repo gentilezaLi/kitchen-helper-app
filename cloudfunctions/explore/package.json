@@ -1,0 +1,9 @@
+{
+  "name": "explore",
+  "version": "1.0.0",
+  "description": "查看并复制他人菜谱与配菜库",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

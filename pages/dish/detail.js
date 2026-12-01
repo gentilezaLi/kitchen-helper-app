@@ -3,6 +3,8 @@ import { callCloud } from '~/api/cloud';
 Page({
   data: {
     id: '',
+    readonly: false,
+    copying: false,
     loading: true,
     dish: null,
     ingredientGroups: [],
@@ -10,7 +12,10 @@ Page({
   },
 
   onLoad(query) {
-    this.setData({ id: query.id || '' });
+    this.setData({
+      id: query.id || '',
+      readonly: query.readonly === '1',
+    });
   },
 
   onShow() {
@@ -22,7 +27,9 @@ Page({
   async loadDetail() {
     this.setData({ loading: true });
     try {
-      const res = await callCloud('dish', { action: 'get', id: this.data.id });
+      const res = this.data.readonly
+        ? await callCloud('explore', { action: 'getDish', id: this.data.id })
+        : await callCloud('dish', { action: 'get', id: this.data.id });
       const raw = res.data;
       const dish = {
         ...raw,
@@ -68,5 +75,55 @@ Page({
 
   goEdit() {
     wx.navigateTo({ url: `/pages/dish/edit?id=${this.data.id}` });
+  },
+
+  async copyDish() {
+    if (this.data.copying) return;
+    const name = (this.data.dish && this.data.dish.name) || '这道菜';
+    const { confirm } = await wx.showModal({
+      title: '复制菜品',
+      content: `把「${name}」复制到你的菜谱？会放进同名大类。`,
+    });
+    if (!confirm) return;
+
+    this.setData({ copying: true });
+    wx.showLoading({ title: '复制中', mask: true });
+    try {
+      let res = await callCloud('explore', { action: 'copyDish', id: this.data.id });
+      if (!res || res.success === false) {
+        throw new Error((res && res.message) || '复制失败');
+      }
+      if (res.data && res.data.exists) {
+        wx.hideLoading();
+        this.setData({ copying: false });
+        const { confirm: overwrite } = await wx.showModal({
+          title: '已有同名菜',
+          content: `你已经有「${name}」，是否覆盖原来的菜？`,
+          confirmText: '覆盖',
+          cancelText: '取消',
+        });
+        if (!overwrite) return;
+        this.setData({ copying: true });
+        wx.showLoading({ title: '覆盖中', mask: true });
+        res = await callCloud('explore', { action: 'copyDish', id: this.data.id, force: true });
+        if (!res || res.success === false) {
+          throw new Error((res && res.message) || '覆盖失败');
+        }
+      }
+      wx.hideLoading();
+      wx.showToast({
+        title: res.data && res.data.overwritten ? '已覆盖原菜谱' : `已复制到${(res.data && res.data.categoryName) || '菜谱'}`,
+        icon: 'none',
+      });
+    } catch (e) {
+      wx.hideLoading();
+      wx.showModal({
+        title: '复制失败',
+        content: (e && e.message) || '复制失败',
+        showCancel: false,
+      });
+    } finally {
+      this.setData({ copying: false });
+    }
   },
 });
