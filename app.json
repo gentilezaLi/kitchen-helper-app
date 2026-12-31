@@ -23,11 +23,6 @@
       "root": "pages/setting",
       "name": "setting",
       "pages": ["index"]
-    },
-    {
-      "root": "pages/ad",
-      "name": "ad",
-      "pages": ["hotel"]
     }
   ],
   "window": {
